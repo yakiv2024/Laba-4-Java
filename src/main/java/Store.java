@@ -1,0 +1,216 @@
+import java.util.ArrayList;
+
+/**
+ * Клас магазину одягу (агрегація)
+ * Магазин містить колекцію товарів; кількість кожного товару
+ * зберігається в полі quantity об'єкта
+ */
+public class Store {
+    private String name;
+    private String address;
+    private ArrayList<Clothes> items;
+
+    /**
+     * Створює порожній магазин
+     *
+     * @param name назва магазину
+     * @param address адреса магазину
+     * @throws IllegalArgumentException якщо назва або адреса порожні
+     */
+    public Store(String name, String address) {
+        setName(name);
+        setAddress(address);
+        items = new ArrayList<>();
+    }
+
+    /**
+     * Повертає назву магазину
+     */
+    public String getName() {
+        return name;
+    }
+
+    /**
+     * Встановлює назву магазину
+     *
+     * @throws IllegalArgumentException якщо назва порожня
+     */
+    public void setName(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Назва магазину не може бути порожньою");
+        }
+        this.name = name;
+    }
+
+    /**
+     * Повертає адресу магазину
+     */
+    public String getAddress() {
+        return address;
+    }
+
+    /**
+     * Встановлює адресу магазину
+     *
+     * @throws IllegalArgumentException якщо адреса порожня
+     */
+    public void setAddress(String address) {
+        if (address == null || address.trim().isEmpty()) {
+            throw new IllegalArgumentException("Адреса не може бути порожньою");
+        }
+        this.address = address;
+    }
+
+    /**
+     * Повертає копію списку товарів
+     * Копія потрібна, щоб зовнішній код не міг змінити колекцію магазину
+     *
+     * @return новий список з товарами магазину
+     */
+    public ArrayList<Clothes> getItems() {
+        return new ArrayList<>(items);
+    }
+
+    /**
+     * Повертає кількість різних товарів у магазині
+     */
+    public int getItemCount() {
+        return items.size();
+    }
+
+    /**
+     * Повертає загальну кількість одиниць усіх товарів
+     */
+    public int getTotalQuantity() {
+        int total = 0;
+        for (Clothes item : items) {
+            total += item.getQuantity();
+        }
+        return total;
+    }
+
+    /**
+     * Додає товар у магазин
+     * Якщо такий товар уже є, збільшує його кількість
+     *
+     * @param cl товар
+     * @param quantity кількість, яку додаємо
+     * @return true, якщо додано новий товар; false, якщо оновлено кількість
+     * @throws IllegalArgumentException якщо товар null або кількість не додатна
+     */
+    public boolean addNewClothes(Clothes cl, int quantity) {
+        if (cl == null) {
+            throw new IllegalArgumentException("Товар не може бути порожнім");
+        }
+        if (quantity <= 0) {
+            throw new IllegalArgumentException(
+                    "Кількість повинна бути більшою за нуль");
+        }
+
+        Clothes existing = findSameItem(cl);
+
+        if (existing != null) {
+            existing.setQuantity(existing.getQuantity() + quantity);
+            return false;
+        }
+
+        cl.setQuantity(quantity);
+        items.add(cl);
+        return true;
+    }
+
+    /**
+     * Шукає в магазині такий самий товар (без урахування кількості)
+     *
+     * @param cl товар для пошуку
+     * @return знайдений товар або null, якщо такого немає
+     */
+    private Clothes findSameItem(Clothes cl) {
+        for (Clothes item : items) {
+            if (item.isSameItem(cl)) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Шукає товари, назва яких містить заданий текст (без урахування регістру)
+     *
+     * @param text частина назви
+     * @return новий список знайдених товарів
+     */
+    public ArrayList<Clothes> searchByName(String text) {
+        ArrayList<Clothes> result = new ArrayList<>();
+        String lowerText = text.toLowerCase();
+
+        for (Clothes item : items) {
+            if (item.getName().toLowerCase().contains(lowerText)) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає товари заданого класу (Clothes, Pants, Shirts, Jacket, Shoes)
+     *
+     * @param typeName назва класу
+     * @return новий список знайдених товарів
+     */
+    public ArrayList<Clothes> searchByType(String typeName) {
+        ArrayList<Clothes> result = new ArrayList<>();
+
+        for (Clothes item : items) {
+            if (item.getClass().getSimpleName().equals(typeName)) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає товари з ціною в межах [min; max] включно
+     *
+     * @param min мінімальна ціна
+     * @param max максимальна ціна
+     * @return новий список знайдених товарів
+     */
+    public ArrayList<Clothes> searchByPriceRange(double min, double max) {
+        ArrayList<Clothes> result = new ArrayList<>();
+
+        for (Clothes item : items) {
+            if (item.getPrice() >= min && item.getPrice() <= max) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає товари із заданим розміром (без урахування регістру)
+     *
+     * @param size розмір
+     * @return новий список знайдених товарів
+     */
+    public ArrayList<Clothes> searchBySize(String size) {
+        ArrayList<Clothes> result = new ArrayList<>();
+
+        for (Clothes item : items) {
+            if (item.getSize().equalsIgnoreCase(size)) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Повертає коротку інформацію про магазин
+     */
+    @Override
+    public String toString() {
+        return "Store{name='" + name + "', address='" + address
+                + "', items=" + items.size()
+                + ", totalQuantity=" + getTotalQuantity() + "}";
+    }
+}
