@@ -3,10 +3,12 @@ import java.util.Scanner;
 
 /**
  * Головний клас програми для роботи з одягом
- * Демонструє наслідування, поліморфізм, роботу з файлами та пошук
+ * Демонструє наслідування, поліморфізм, роботу з файлами, пошук та агрегацію
  */
 public class Main {
     private static final String FILE_NAME = "input.txt";
+    private static final String STORE_NAME = "Clothes Shop";
+    private static final String STORE_ADDRESS = "м. Суми";
     private static final String[] TYPE_NAMES =
             {"Clothes", "Pants", "Shirts", "Jacket", "Shoes"};
 
@@ -15,8 +17,8 @@ public class Main {
      */
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        ArrayList<Clothes> clothes = FileManager.load(FILE_NAME);
-        System.out.println("Зчитано об'єктів з файлу: " + clothes.size());
+        Store store = new Store(STORE_NAME, STORE_ADDRESS);
+        loadStore(store);
 
         while (true) {
             printMainMenu();
@@ -24,16 +26,16 @@ public class Main {
 
             switch (choice) {
                 case "1":
-                    searchMenu(scanner, clothes);
+                    searchMenu(scanner, store);
                     break;
                 case "2":
-                    createObject(scanner, clothes);
+                    createObject(scanner, store);
                     break;
                 case "3":
-                    printAll(clothes);
+                    printAll(store);
                     break;
                 case "4":
-                    saveData(clothes);
+                    saveData(store);
                     System.out.println("Роботу завершено");
                     scanner.close();
                     return;
@@ -56,13 +58,31 @@ public class Main {
     }
 
     /**
+     * Зчитує товари з файлу та додає їх у магазин через addNewClothes
+     * Однакові товари з файлу об'єднуються, їхня кількість додається
+     *
+     * @param store магазин
+     */
+    private static void loadStore(Store store) {
+        ArrayList<Clothes> loaded = FileManager.load(FILE_NAME);
+
+        for (Clothes item : loaded) {
+            store.addNewClothes(item, item.getQuantity());
+        }
+
+        System.out.println("Зчитано рядків з файлу: " + loaded.size());
+        System.out.println("Магазин: " + store.getName() + " ("
+                + store.getAddress() + "), товарів: " + store.getItemCount()
+                + ", одиниць: " + store.getTotalQuantity());
+    }
+
+    /**
      * Підменю пошуку: вибір критерію або повернення до головного меню
      *
      * @param scanner сканер для введення
-     * @param clothes колекція об'єктів (не змінюється)
+     * @param store магазин (його колекція не змінюється)
      */
-    private static void searchMenu(Scanner scanner,
-                                   ArrayList<Clothes> clothes) {
+    private static void searchMenu(Scanner scanner, Store store) {
         while (true) {
             System.out.println("\n ПОШУК ОБ'ЄКТА");
             System.out.println("1. За назвою (частина назви)");
@@ -77,16 +97,16 @@ public class Main {
             try {
                 switch (choice) {
                     case "1":
-                        runSearchByName(scanner, clothes);
+                        runSearchByName(scanner, store);
                         break;
                     case "2":
-                        runSearchByType(scanner, clothes);
+                        runSearchByType(scanner, store);
                         break;
                     case "3":
-                        runSearchByPrice(scanner, clothes);
+                        runSearchByPrice(scanner, store);
                         break;
                     case "4":
-                        runSearchBySize(scanner, clothes);
+                        runSearchBySize(scanner, store);
                         break;
                     case "0":
                         System.out.println("Повернення до головного меню");
@@ -106,22 +126,20 @@ public class Main {
     /**
      * Зчитує частину назви та виконує пошук за назвою
      */
-    private static void runSearchByName(Scanner scanner,
-                                        ArrayList<Clothes> clothes) {
+    private static void runSearchByName(Scanner scanner, Store store) {
         System.out.print("Введіть назву або її частину: ");
         String text = scanner.nextLine().trim();
 
         if (text.isEmpty()) {
             throw new IllegalArgumentException("Текст пошуку не може бути порожнім");
         }
-        printSearchResults(searchByName(clothes, text));
+        printSearchResults(store.searchByName(text));
     }
 
     /**
      * Зчитує тип одягу та виконує пошук за типом
      */
-    private static void runSearchByType(Scanner scanner,
-                                        ArrayList<Clothes> clothes) {
+    private static void runSearchByType(Scanner scanner, Store store) {
         System.out.println("Тип одягу:");
         for (int i = 0; i < TYPE_NAMES.length; i++) {
             System.out.println((i + 1) + ". " + TYPE_NAMES[i]);
@@ -133,14 +151,13 @@ public class Main {
         if (number < 1 || number > TYPE_NAMES.length) {
             throw new IllegalArgumentException("Неправильний тип одягу");
         }
-        printSearchResults(searchByType(clothes, TYPE_NAMES[number - 1]));
+        printSearchResults(store.searchByType(TYPE_NAMES[number - 1]));
     }
 
     /**
      * Зчитує межі ціни та виконує пошук за діапазоном ціни
      */
-    private static void runSearchByPrice(Scanner scanner,
-                                         ArrayList<Clothes> clothes) {
+    private static void runSearchByPrice(Scanner scanner, Store store) {
         System.out.print("Мінімальна ціна: ");
         double min = readPrice(scanner);
 
@@ -154,99 +171,20 @@ public class Main {
             throw new IllegalArgumentException(
                     "Мінімальна ціна більша за максимальну");
         }
-        printSearchResults(searchByPriceRange(clothes, min, max));
+        printSearchResults(store.searchByPriceRange(min, max));
     }
 
     /**
      * Зчитує розмір та виконує пошук за розміром
      */
-    private static void runSearchBySize(Scanner scanner,
-                                        ArrayList<Clothes> clothes) {
+    private static void runSearchBySize(Scanner scanner, Store store) {
         System.out.print("Введіть розмір: ");
         String size = scanner.nextLine().trim();
 
         if (size.isEmpty()) {
             throw new IllegalArgumentException("Розмір не може бути порожнім");
         }
-        printSearchResults(searchBySize(clothes, size));
-    }
-
-    /**
-     * Шукає об'єкти, назва яких містить заданий текст (без урахування регістру)
-     *
-     * @param clothes колекція (не змінюється)
-     * @param text частина назви
-     * @return новий список знайдених об'єктів
-     */
-    static ArrayList<Clothes> searchByName(ArrayList<Clothes> clothes,
-                                           String text) {
-        ArrayList<Clothes> result = new ArrayList<>();
-        String lowerText = text.toLowerCase();
-
-        for (Clothes item : clothes) {
-            if (item.getName().toLowerCase().contains(lowerText)) {
-                result.add(item);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Шукає об'єкти заданого класу (Clothes, Pants, Shirts, Jacket, Shoes)
-     *
-     * @param clothes колекція (не змінюється)
-     * @param typeName назва класу
-     * @return новий список знайдених об'єктів
-     */
-    static ArrayList<Clothes> searchByType(ArrayList<Clothes> clothes,
-                                           String typeName) {
-        ArrayList<Clothes> result = new ArrayList<>();
-
-        for (Clothes item : clothes) {
-            if (item.getClass().getSimpleName().equals(typeName)) {
-                result.add(item);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Шукає об'єкти з ціною в межах [min; max] включно
-     *
-     * @param clothes колекція (не змінюється)
-     * @param min мінімальна ціна
-     * @param max максимальна ціна
-     * @return новий список знайдених об'єктів
-     */
-    static ArrayList<Clothes> searchByPriceRange(ArrayList<Clothes> clothes,
-                                                 double min, double max) {
-        ArrayList<Clothes> result = new ArrayList<>();
-
-        for (Clothes item : clothes) {
-            if (item.getPrice() >= min && item.getPrice() <= max) {
-                result.add(item);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Шукає об'єкти із заданим розміром (без урахування регістру)
-     *
-     * @param clothes колекція (не змінюється)
-     * @param size розмір
-     * @return новий список знайдених об'єктів
-     */
-    static ArrayList<Clothes> searchBySize(ArrayList<Clothes> clothes,
-                                           String size) {
-        ArrayList<Clothes> result = new ArrayList<>();
-
-        for (Clothes item : clothes) {
-            if (item.getSize().equalsIgnoreCase(size)) {
-                result.add(item);
-            }
-        }
-        return result;
+        printSearchResults(store.searchBySize(size));
     }
 
     /**
@@ -254,7 +192,7 @@ public class Main {
      *
      * @param results знайдені об'єкти
      */
-    static void printSearchResults(ArrayList<Clothes> results) {
+    private static void printSearchResults(ArrayList<Clothes> results) {
         if (results.isEmpty()) {
             System.out.println("Жоден об'єкт не відповідає умовам пошуку");
             return;
@@ -265,13 +203,13 @@ public class Main {
     }
 
     /**
-     * Створює новий об'єкт обраного типу та додає його до колекції
+     * Створює новий об'єкт обраного типу та додає його в магазин
+     * Якщо такий товар уже є, збільшується його кількість
      *
      * @param scanner сканер для введення
-     * @param clothes колекція, до якої додається об'єкт
+     * @param store магазин, до якого додається товар
      */
-    private static void createObject(Scanner scanner,
-                                     ArrayList<Clothes> clothes) {
+    private static void createObject(Scanner scanner, Store store) {
         try {
             System.out.println("Тип одягу:");
             System.out.println("1. Звичайний одяг");
@@ -333,9 +271,13 @@ public class Main {
                         soleMaterial, hasLaces);
             }
 
-            clothes.add(item);
-            System.out.println("Об'єкт успішно створено!");
-            System.out.println(item);
+            if (store.addNewClothes(item, quantity)) {
+                System.out.println("Новий товар додано в магазин!");
+                System.out.println(item);
+            } else {
+                System.out.println("Такий товар уже є в магазині. "
+                        + "Кількість збільшено на " + quantity);
+            }
 
         } catch (NumberFormatException e) {
             System.out.println("Помилка! Введіть правильне число");
@@ -345,18 +287,19 @@ public class Main {
     }
 
     /**
-     * Виводить усі об'єкти колекції
+     * Виводить інформацію про магазин та всі його товари
      *
-     * @param clothes колекція об'єктів
+     * @param store магазин
      */
-    private static void printAll(ArrayList<Clothes> clothes) {
-        if (clothes.isEmpty()) {
-            System.out.println("Список одягу порожній");
+    private static void printAll(Store store) {
+        System.out.println("\n" + store);
+
+        if (store.getItemCount() == 0) {
+            System.out.println("У магазині немає товарів");
             return;
         }
 
-        System.out.println("\nСписок одягу:");
-        printList(clothes);
+        printList(store.getItems());
     }
 
     /**
@@ -375,14 +318,14 @@ public class Main {
     }
 
     /**
-     * Записує колекцію у файл
+     * Записує товари магазину у файл
      *
-     * @param clothes колекція об'єктів
+     * @param store магазин
      */
-    private static void saveData(ArrayList<Clothes> clothes) {
-        if (FileManager.save(clothes, FILE_NAME)) {
+    private static void saveData(Store store) {
+        if (FileManager.save(store.getItems(), FILE_NAME)) {
             System.out.println("Дані збережено у файл " + FILE_NAME
-                    + " (" + clothes.size() + " об'єктів)");
+                    + " (" + store.getItemCount() + " товарів)");
         }
     }
 
