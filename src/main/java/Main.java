@@ -3,10 +3,12 @@ import java.util.Scanner;
 
 /**
  * Головний клас програми для роботи з одягом
- * Демонструє наслідування, поліморфізм та роботу з файлами
+ * Демонструє наслідування, поліморфізм, роботу з файлами та пошук
  */
 public class Main {
     private static final String FILE_NAME = "input.txt";
+    private static final String[] TYPE_NAMES =
+            {"Clothes", "Pants", "Shirts", "Jacket", "Shoes"};
 
     /**
      * Точка входу в програму
@@ -22,18 +24,21 @@ public class Main {
 
             switch (choice) {
                 case "1":
-                    createObject(scanner, clothes);
+                    searchMenu(scanner, clothes);
                     break;
                 case "2":
-                    printAll(clothes);
+                    createObject(scanner, clothes);
                     break;
                 case "3":
+                    printAll(clothes);
+                    break;
+                case "4":
                     saveData(clothes);
                     System.out.println("Роботу завершено");
                     scanner.close();
                     return;
                 default:
-                    System.out.println("Помилка. Виберіть пункт від 1 до 3");
+                    System.out.println("Помилка. Виберіть пункт від 1 до 4");
             }
         }
     }
@@ -43,10 +48,127 @@ public class Main {
      */
     private static void printMainMenu() {
         System.out.println("\n МЕНЮ ПРОГРАМИ");
-        System.out.println("1. Створити новий об'єкт");
-        System.out.println("2. Вивести інформацію про всі об'єкти");
-        System.out.println("3. Завершити роботу");
+        System.out.println("1. Пошук об'єкта");
+        System.out.println("2. Створити новий об'єкт");
+        System.out.println("3. Вивести інформацію про всі об'єкти");
+        System.out.println("4. Завершити роботу");
         System.out.print("Виберіть дію: ");
+    }
+
+    /**
+     * Підменю пошуку: вибір критерію або повернення до головного меню
+     *
+     * @param scanner сканер для введення
+     * @param clothes колекція об'єктів (не змінюється)
+     */
+    private static void searchMenu(Scanner scanner,
+                                   ArrayList<Clothes> clothes) {
+        while (true) {
+            System.out.println("\n ПОШУК ОБ'ЄКТА");
+            System.out.println("1. За назвою (частина назви)");
+            System.out.println("2. За типом одягу");
+            System.out.println("3. За діапазоном ціни");
+            System.out.println("4. За розміром");
+            System.out.println("0. Повернутися до головного меню");
+            System.out.print("Виберіть критерій: ");
+
+            String choice = scanner.nextLine().trim();
+
+            try {
+                switch (choice) {
+                    case "1":
+                        runSearchByName(scanner, clothes);
+                        break;
+                    case "2":
+                        runSearchByType(scanner, clothes);
+                        break;
+                    case "3":
+                        runSearchByPrice(scanner, clothes);
+                        break;
+                    case "4":
+                        runSearchBySize(scanner, clothes);
+                        break;
+                    case "0":
+                        System.out.println("Повернення до головного меню");
+                        return;
+                    default:
+                        System.out.println(
+                                "Помилка. Виберіть пункт від 0 до 4");
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Помилка! Введіть правильне число");
+            } catch (IllegalArgumentException e) {
+                System.out.println("Помилка! " + e.getMessage());
+            }
+        }
+    }
+
+    /**
+     * Зчитує частину назви та виконує пошук за назвою
+     */
+    private static void runSearchByName(Scanner scanner,
+                                        ArrayList<Clothes> clothes) {
+        System.out.print("Введіть назву або її частину: ");
+        String text = scanner.nextLine().trim();
+
+        if (text.isEmpty()) {
+            throw new IllegalArgumentException("Текст пошуку не може бути порожнім");
+        }
+        printSearchResults(searchByName(clothes, text));
+    }
+
+    /**
+     * Зчитує тип одягу та виконує пошук за типом
+     */
+    private static void runSearchByType(Scanner scanner,
+                                        ArrayList<Clothes> clothes) {
+        System.out.println("Тип одягу:");
+        for (int i = 0; i < TYPE_NAMES.length; i++) {
+            System.out.println((i + 1) + ". " + TYPE_NAMES[i]);
+        }
+        System.out.print("Виберіть тип: ");
+
+        int number = Integer.parseInt(scanner.nextLine().trim());
+
+        if (number < 1 || number > TYPE_NAMES.length) {
+            throw new IllegalArgumentException("Неправильний тип одягу");
+        }
+        printSearchResults(searchByType(clothes, TYPE_NAMES[number - 1]));
+    }
+
+    /**
+     * Зчитує межі ціни та виконує пошук за діапазоном ціни
+     */
+    private static void runSearchByPrice(Scanner scanner,
+                                         ArrayList<Clothes> clothes) {
+        System.out.print("Мінімальна ціна: ");
+        double min = readPrice(scanner);
+
+        System.out.print("Максимальна ціна: ");
+        double max = readPrice(scanner);
+
+        if (min < 0 || max < 0) {
+            throw new IllegalArgumentException("Ціна не може бути від'ємною");
+        }
+        if (min > max) {
+            throw new IllegalArgumentException(
+                    "Мінімальна ціна більша за максимальну");
+        }
+        printSearchResults(searchByPriceRange(clothes, min, max));
+    }
+
+    /**
+     * Зчитує розмір та виконує пошук за розміром
+     */
+    private static void runSearchBySize(Scanner scanner,
+                                        ArrayList<Clothes> clothes) {
+        System.out.print("Введіть розмір: ");
+        String size = scanner.nextLine().trim();
+
+        if (size.isEmpty()) {
+            throw new IllegalArgumentException("Розмір не може бути порожнім");
+        }
+        printSearchResults(searchBySize(clothes, size));
     }
 
     /**
