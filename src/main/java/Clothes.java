@@ -218,4 +218,22 @@ public class Clothes {
     protected static String clean(String value) {
         return value.replace(';', ',');
     }
+
+    /**
+     * Перевіряє, чи це той самий товар (без урахування кількості)
+     * Порівнюються клас, назва, розмір, ціна та категорія
+     *
+     * @param other інший об'єкт
+     * @return true, якщо це той самий товар
+     */
+    public boolean isSameItem(Clothes other) {
+        if (other == null || getClass() != other.getClass()) {
+            return false;
+        }
+
+        return name.equalsIgnoreCase(other.name)
+                && size.equalsIgnoreCase(other.size)
+                && Double.compare(price, other.price) == 0
+                && category == other.category;
+    }
 }

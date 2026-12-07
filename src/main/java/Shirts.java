@@ -53,4 +53,17 @@ public class Shirts extends Clothes {
                 + clean(getSize()) + ";" + getPrice() + ";" + getQuantity()
                 + ";" + clean(sleeveLength);
     }
+
+    /**
+     * Перевіряє, чи це той самий товар (без урахування кількості)
+     * Додатково порівнюються власні поля класу
+     *
+     * @param other інший об'єкт
+     * @return true, якщо це той самий товар
+     */
+    @Override
+    public boolean isSameItem(Clothes other) {
+        return super.isSameItem(other)
+                && sleeveLength.equalsIgnoreCase(((Shirts) other).sleeveLength);
+    }
 }
