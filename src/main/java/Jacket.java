@@ -90,4 +90,18 @@ public class Jacket extends Clothes {
                 + clean(getSize()) + ";" + getPrice() + ";" + getQuantity()
                 + ";" + clean(season) + ";" + waterproof;
     }
+
+    /**
+     * Перевіряє, чи це той самий товар (без урахування кількості)
+     * Додатково порівнюються власні поля класу
+     *
+     * @param other інший об'єкт
+     * @return true, якщо це той самий товар
+     */
+    @Override
+    public boolean isSameItem(Clothes other) {
+        return super.isSameItem(other)
+                && season.equalsIgnoreCase(((Jacket) other).season)
+                && waterproof == ((Jacket) other).waterproof;
+    }
 }

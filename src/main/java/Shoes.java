@@ -91,4 +91,18 @@ public class Shoes extends Clothes {
                 + clean(getSize()) + ";" + getPrice() + ";" + getQuantity()
                 + ";" + clean(soleMaterial) + ";" + hasLaces;
     }
+
+    /**
+     * Перевіряє, чи це той самий товар (без урахування кількості)
+     * Додатково порівнюються власні поля класу
+     *
+     * @param other інший об'єкт
+     * @return true, якщо це той самий товар
+     */
+    @Override
+    public boolean isSameItem(Clothes other) {
+        return super.isSameItem(other)
+                && soleMaterial.equalsIgnoreCase(((Shoes) other).soleMaterial)
+                && hasLaces == ((Shoes) other).hasLaces;
+    }
 }
