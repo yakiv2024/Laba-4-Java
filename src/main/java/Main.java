@@ -50,6 +50,99 @@ public class Main {
     }
 
     /**
+     * Шукає об'єкти, назва яких містить заданий текст (без урахування регістру)
+     *
+     * @param clothes колекція (не змінюється)
+     * @param text частина назви
+     * @return новий список знайдених об'єктів
+     */
+    static ArrayList<Clothes> searchByName(ArrayList<Clothes> clothes,
+                                           String text) {
+        ArrayList<Clothes> result = new ArrayList<>();
+        String lowerText = text.toLowerCase();
+
+        for (Clothes item : clothes) {
+            if (item.getName().toLowerCase().contains(lowerText)) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає об'єкти заданого класу (Clothes, Pants, Shirts, Jacket, Shoes)
+     *
+     * @param clothes колекція (не змінюється)
+     * @param typeName назва класу
+     * @return новий список знайдених об'єктів
+     */
+    static ArrayList<Clothes> searchByType(ArrayList<Clothes> clothes,
+                                           String typeName) {
+        ArrayList<Clothes> result = new ArrayList<>();
+
+        for (Clothes item : clothes) {
+            if (item.getClass().getSimpleName().equals(typeName)) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає об'єкти з ціною в межах [min; max] включно
+     *
+     * @param clothes колекція (не змінюється)
+     * @param min мінімальна ціна
+     * @param max максимальна ціна
+     * @return новий список знайдених об'єктів
+     */
+    static ArrayList<Clothes> searchByPriceRange(ArrayList<Clothes> clothes,
+                                                 double min, double max) {
+        ArrayList<Clothes> result = new ArrayList<>();
+
+        for (Clothes item : clothes) {
+            if (item.getPrice() >= min && item.getPrice() <= max) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає об'єкти із заданим розміром (без урахування регістру)
+     *
+     * @param clothes колекція (не змінюється)
+     * @param size розмір
+     * @return новий список знайдених об'єктів
+     */
+    static ArrayList<Clothes> searchBySize(ArrayList<Clothes> clothes,
+                                           String size) {
+        ArrayList<Clothes> result = new ArrayList<>();
+
+        for (Clothes item : clothes) {
+            if (item.getSize().equalsIgnoreCase(size)) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Виводить результати пошуку або повідомлення, що нічого не знайдено
+     *
+     * @param results знайдені об'єкти
+     */
+    static void printSearchResults(ArrayList<Clothes> results) {
+        if (results.isEmpty()) {
+            System.out.println("Жоден об'єкт не відповідає умовам пошуку");
+            return;
+        }
+
+        System.out.println("Знайдено об'єктів: " + results.size());
+        printList(results);
+    }
+
+    /**
      * Створює новий об'єкт обраного типу та додає його до колекції
      *
      * @param scanner сканер для введення
