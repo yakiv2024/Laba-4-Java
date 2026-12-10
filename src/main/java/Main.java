@@ -1,9 +1,11 @@
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
  * Головний клас програми для роботи з одягом
- * Демонструє наслідування, поліморфізм, роботу з файлами, пошук та агрегацію
+ * Демонструє наслідування, поліморфізм, роботу з файлами, пошук, агрегацію
+ * та збереження створених об'єктів у базі даних (JDBC)
  */
 public class Main {
     private static final String FILE_NAME = "input.txt";
@@ -14,9 +16,12 @@ public class Main {
 
     /**
      * Точка входу в програму
+     *
+     * @param args args[0] - шлях до конфігураційного файлу БД (app.properties)
      */
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
+        DatabaseManager database = connectDatabase(args);
         Store store = new Store(STORE_NAME, STORE_ADDRESS);
         loadStore(store);
 
@@ -29,7 +34,7 @@ public class Main {
                     searchMenu(scanner, store);
                     break;
                 case "2":
-                    createObject(scanner, store);
+                    createObject(scanner, store, database);
                     break;
                 case "3":
                     printAll(store);
@@ -55,6 +60,43 @@ public class Main {
         System.out.println("3. Вивести інформацію про всі об'єкти");
         System.out.println("4. Завершити роботу");
         System.out.print("Виберіть дію: ");
+    }
+
+    /**
+     * Створює DatabaseManager з конфігураційного файлу, переданого через args
+     * Якщо файл не передано або підключення не вдалося, програма працює без БД
+     *
+     * @param args аргументи командного рядка
+     * @return менеджер БД або null, якщо БД недоступна
+     */
+    private static DatabaseManager connectDatabase(String[] args) {
+        if (args.length == 0) {
+            System.out.println("Не вказано конфігураційний файл БД. "
+                    + "Запуск: java Main app.properties");
+            System.out.println("Програма працює без збереження в БД");
+            return null;
+        }
+
+        try {
+            DatabaseManager database = new DatabaseManager(args[0]);
+
+            if (!database.testConnection()) {
+                System.out.println("Програма працює без збереження в БД");
+                return null;
+            }
+
+            System.out.println("Підключено до БД: " + database.getUrl());
+            return database;
+
+        } catch (IOException e) {
+            System.out.println("Помилка читання файлу " + args[0]
+                    + ": " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка конфігурації: " + e.getMessage());
+        }
+
+        System.out.println("Програма працює без збереження в БД");
+        return null;
     }
 
     /**
@@ -206,10 +248,14 @@ public class Main {
      * Створює новий об'єкт обраного типу та додає його в магазин
      * Якщо такий товар уже є, збільшується його кількість
      *
+     * Після створення об'єкт зберігається в базі даних (INSERT)
+     *
      * @param scanner сканер для введення
      * @param store магазин, до якого додається товар
+     * @param database менеджер БД або null, якщо БД недоступна
      */
-    private static void createObject(Scanner scanner, Store store) {
+    private static void createObject(Scanner scanner, Store store,
+                                     DatabaseManager database) {
         try {
             System.out.println("Тип одягу:");
             System.out.println("1. Звичайний одяг");
@@ -279,10 +325,29 @@ public class Main {
                         + "Кількість збільшено на " + quantity);
             }
 
+            saveToDatabase(database, item);
+
         } catch (NumberFormatException e) {
             System.out.println("Помилка! Введіть правильне число");
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка! " + e.getMessage());
+        }
+    }
+
+    /**
+     * Зберігає створений об'єкт у базі даних, якщо вона підключена
+     *
+     * @param database менеджер БД або null
+     * @param item створений об'єкт
+     */
+    private static void saveToDatabase(DatabaseManager database, Clothes item) {
+        if (database == null) {
+            return;
+        }
+
+        if (database.insert(item)) {
+            System.out.println("Об'єкт збережено в БД (type = "
+                    + item.getClass().getSimpleName() + ")");
         }
     }
 
