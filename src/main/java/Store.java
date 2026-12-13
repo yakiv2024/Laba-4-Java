@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Collections;
 
 /**
  * Клас магазину одягу (агрегація)
@@ -69,6 +70,18 @@ public class Store {
      */
     public ArrayList<Clothes> getItems() {
         return new ArrayList<>(items);
+    }
+
+    /**
+     * Повертає новий список товарів, відсортований за природним порядком
+     * (Comparable: за назвою). Колекція магазину не змінюється
+     *
+     * @return відсортована копія списку товарів
+     */
+    public ArrayList<Clothes> getSortedItems() {
+        ArrayList<Clothes> sorted = new ArrayList<>(items);
+        Collections.sort(sorted);
+        return sorted;
     }
 
     /**
@@ -153,7 +166,7 @@ public class Store {
     }
 
     /**
-     * Шукає товари заданого класу (Clothes, Pants, Shirts, Jacket, Shoes)
+     * Шукає товари заданого класу (Pants, Shirts, Jacket, Shoes)
      *
      * @param typeName назва класу
      * @return новий список знайдених товарів

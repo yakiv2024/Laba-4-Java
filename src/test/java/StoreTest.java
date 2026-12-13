@@ -16,7 +16,7 @@ public class StoreTest {
     @BeforeEach
     void setUp() {
         store = new Store("Clothes Shop", "м. Суми");
-        store.addNewClothes(new Clothes("Basic Hoodie", "L", 950, 1, ClothingCategory.JACKET), 3);
+        store.addNewClothes(new Shirts("Basic Hoodie", "L", 950, 1, "Long"), 3);
         store.addNewClothes(new Pants("Nike Pants", "M", 1200, 1, "Slim"), 2);
         store.addNewClothes(new Shirts("Oxford Shirt", "M", 800, 1, "Long"), 1);
         store.addNewClothes(new Jacket("Columbia", "XL", 3500, 1, "Зима", true), 1);
@@ -67,7 +67,7 @@ public class StoreTest {
     @Test
     void testDifferentClassIsNewItem() {
         boolean added = store.addNewClothes(
-                new Clothes("Nike Pants", "M", 1200, 1, ClothingCategory.PANTS), 1);
+                new Shirts("Nike Pants", "M", 1200, 1, "Long"), 1);
 
         assertTrue(added);
         assertEquals(6, store.getItemCount());
@@ -106,7 +106,7 @@ public class StoreTest {
     void testSearchMethods() {
         assertEquals(2, store.searchByName("nike").size());
         assertEquals(1, store.searchByType("Jacket").size());
-        assertEquals(1, store.searchByType("Clothes").size());
+        assertEquals(2, store.searchByType("Shirts").size());
         assertEquals(3, store.searchByPriceRange(800, 1200).size());
         assertEquals(2, store.searchBySize("m").size());
         assertTrue(store.searchByName("Gucci").isEmpty());

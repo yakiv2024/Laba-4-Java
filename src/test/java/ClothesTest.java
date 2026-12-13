@@ -14,7 +14,7 @@ public class ClothesTest {
      */
     @Test
     void testInvalidPriceInSetter() {
-        Clothes item = new Clothes("Shirt", "M", 500, 2);
+        Clothes item = new Shirts("Shirt", "M", 500, 2, "Long");
 
         assertThrows(IllegalArgumentException.class, () -> {
             item.setPrice(-100);
@@ -27,7 +27,7 @@ public class ClothesTest {
     @Test
     void testInvalidQuantityInConstructor() {
         assertThrows(IllegalArgumentException.class, () -> {
-            new Clothes("Jacket", "L", 1500, -2);
+            new Jacket("Jacket", "L", 1500, -2, "Зима", true);
         });
     }
 
@@ -36,10 +36,9 @@ public class ClothesTest {
      */
     @Test
     void testCopyConstructor() {
-        Clothes original = new Clothes(
-                "Shirt", "M", 500, 2, ClothingCategory.TSHIRT);
+        Pants original = new Pants("Nike", "L", 1200, 2, "Slim");
 
-        Clothes copy = new Clothes(original);
+        Pants copy = new Pants(original);
 
         assertEquals(original, copy);
         assertNotSame(original, copy);
@@ -50,8 +49,7 @@ public class ClothesTest {
      */
     @Test
     void testEnumCategory() {
-        Clothes item = new Clothes(
-                "Jacket", "L", 1500, 1, ClothingCategory.JACKET);
+        Clothes item = new Jacket("Jacket", "L", 1500, 1, "Зима", true);
 
         assertEquals(ClothingCategory.JACKET, item.getCategory());
     }
@@ -61,8 +59,10 @@ public class ClothesTest {
      */
     @Test
     void testInvalidCategory() {
+        Clothes item = new Shirts("Shirt", "M", 500, 2, "Long");
+
         assertThrows(IllegalArgumentException.class, () -> {
-            new Clothes("Shirt", "M", 500, 2, null);
+            item.setCategory(null);
         });
     }
 
@@ -169,18 +169,17 @@ public class ClothesTest {
     }
 
     /**
-     * Перевіряє поліморфізм усіх п'яти класів в одному ArrayList
+     * Перевіряє поліморфізм усіх підкласів в одному ArrayList
      */
     @Test
     void testPolymorphismAllTypes() {
         List<Clothes> list = new ArrayList<>();
-        list.add(new Clothes("Base", "M", 100, 1));
         list.add(new Pants("Nike", "L", 1200, 2, "Slim"));
         list.add(new Shirts("Adidas", "M", 800, 1, "Long"));
         list.add(new Jacket("Columbia", "XL", 3500, 1, "Зима", true));
         list.add(new Shoes("Puma", "42", 2500, 1, "Гума", true));
 
-        String[] prefixes = {"Clothes{", "Pants{", "Shirts{", "Jacket{", "Shoes{"};
+        String[] prefixes = {"Pants{", "Shirts{", "Jacket{", "Shoes{"};
         for (int i = 0; i < list.size(); i++) {
             assertTrue(list.get(i).toString().startsWith(prefixes[i]));
         }

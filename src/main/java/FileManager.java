@@ -10,7 +10,7 @@ import java.util.ArrayList;
 /**
  * Клас для читання та запису об'єктів одягу у текстовий файл
  * Кожен об'єкт зберігається в окремому рядку, поля розділені ';'
- * Перше поле визначає тип об'єкта (Clothes, Pants, Shirts, Jacket, Shoes)
+ * Перше поле визначає тип об'єкта (Pants, Shirts, Jacket, Shoes)
  */
 public class FileManager {
     private static final String SEPARATOR = ";";
@@ -98,7 +98,6 @@ public class FileManager {
         int expected;
 
         switch (type) {
-            case "Clothes":
             case "Pants":
             case "Shirts":
                 expected = 6;
@@ -132,9 +131,6 @@ public class FileManager {
         }
 
         switch (type) {
-            case "Clothes":
-                return new Clothes(name, size, price, quantity,
-                        parseCategory(parts[5]));
             case "Pants":
                 return new Pants(name, size, price, quantity, parts[5]);
             case "Shirts":
@@ -145,20 +141,6 @@ public class FileManager {
             default:
                 return new Shoes(name, size, price, quantity,
                         parts[5], parseBoolean(parts[6]));
-        }
-    }
-
-    /**
-     * Перетворює текст у категорію одягу
-     *
-     * @throws IllegalArgumentException якщо категорії не існує
-     */
-    private static ClothingCategory parseCategory(String value) {
-        try {
-            return ClothingCategory.valueOf(value);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException(
-                    "невідома категорія '" + value + "'");
         }
     }
 
