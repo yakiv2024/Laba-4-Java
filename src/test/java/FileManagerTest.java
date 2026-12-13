@@ -21,7 +21,6 @@ public class FileManagerTest {
     @Test
     void testSaveAndLoadAllTypes() {
         ArrayList<Clothes> original = new ArrayList<>();
-        original.add(new Clothes("Base", "M", 100, 1, ClothingCategory.SHOES));
         original.add(new Pants("Nike", "L", 1200, 2, "Slim"));
         original.add(new Shirts("Adidas", "M", 800, 1, "Long"));
         original.add(new Jacket("Columbia", "XL", 3500, 1, "Зима", true));

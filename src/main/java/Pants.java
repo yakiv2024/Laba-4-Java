@@ -3,7 +3,7 @@
  */
 public class Pants extends Clothes {
     private String fit;
- 
+
     /**
      * Створює об'єкт штанів
      */
@@ -12,14 +12,24 @@ public class Pants extends Clothes {
         super(name, size, price, quantity, ClothingCategory.PANTS);
         setFit(fit);
     }
- 
+
+    /**
+     * Конструктор копіювання штанів
+     *
+     * @param other штани, які копіюємо
+     */
+    public Pants(Pants other) {
+        super(other);
+        setFit(other.getFit());
+    }
+
     /**
      * Повертає фасон штанів
      */
     public String getFit() {
         return fit;
     }
- 
+
     /**
      * Встановлює фасон штанів
      */
@@ -29,7 +39,7 @@ public class Pants extends Clothes {
         }
         this.fit = fit;
     }
- 
+
     /**
      * Повертає інформацію про штани
      */
@@ -41,7 +51,7 @@ public class Pants extends Clothes {
                 ", category=" + getCategory() +
                 ", fit='" + fit + "'}";
     }
- 
+
     /**
      * Повертає рядок для запису об'єкта у файл
      *

@@ -10,7 +10,7 @@ public class Main {
     private static final String STORE_NAME = "Clothes Shop";
     private static final String STORE_ADDRESS = "м. Суми";
     private static final String[] TYPE_NAMES =
-            {"Clothes", "Pants", "Shirts", "Jacket", "Shoes"};
+            {"Pants", "Shirts", "Jacket", "Shoes"};
 
     /**
      * Точка входу в програму
@@ -212,11 +212,10 @@ public class Main {
     private static void createObject(Scanner scanner, Store store) {
         try {
             System.out.println("Тип одягу:");
-            System.out.println("1. Звичайний одяг");
-            System.out.println("2. Штани");
-            System.out.println("3. Сорочка");
-            System.out.println("4. Куртка");
-            System.out.println("5. Взуття");
+            System.out.println("1. Штани");
+            System.out.println("2. Сорочка");
+            System.out.println("3. Куртка");
+            System.out.println("4. Взуття");
             System.out.println("0. Повернутися до головного меню");
             System.out.print("Виберіть тип: ");
 
@@ -226,7 +225,7 @@ public class Main {
                 System.out.println("Повернення до головного меню");
                 return;
             }
-            if (type < 1 || type > 5) {
+            if (type < 1 || type > 4) {
                 throw new IllegalArgumentException("Неправильний тип одягу");
             }
 
@@ -245,17 +244,14 @@ public class Main {
             Clothes item;
 
             if (type == 1) {
-                item = new Clothes(name, size, price, quantity,
-                        readCategory(scanner));
-            } else if (type == 2) {
                 System.out.print("Фасон штанів: ");
                 item = new Pants(name, size, price, quantity,
                         scanner.nextLine());
-            } else if (type == 3) {
+            } else if (type == 2) {
                 System.out.print("Тип рукава: ");
                 item = new Shirts(name, size, price, quantity,
                         scanner.nextLine());
-            } else if (type == 4) {
+            } else if (type == 3) {
                 System.out.print("Сезон: ");
                 String season = scanner.nextLine();
                 boolean waterproof = readYesNo(
@@ -337,28 +333,6 @@ public class Main {
     private static double readPrice(Scanner scanner) {
         return Double.parseDouble(
                 scanner.nextLine().trim().replace(',', '.'));
-    }
-
-    /**
-     * Зчитує категорію одягу зі списку
-     *
-     * @throws IllegalArgumentException якщо номер категорії неправильний
-     */
-    private static ClothingCategory readCategory(Scanner scanner) {
-        ClothingCategory[] categories = ClothingCategory.values();
-
-        System.out.println("Категорії:");
-        for (int i = 0; i < categories.length; i++) {
-            System.out.println((i + 1) + ". " + categories[i]);
-        }
-        System.out.print("Виберіть категорію: ");
-
-        int number = Integer.parseInt(scanner.nextLine().trim());
-
-        if (number < 1 || number > categories.length) {
-            throw new IllegalArgumentException("Неправильна категорія");
-        }
-        return categories[number - 1];
     }
 
     /**

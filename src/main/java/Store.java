@@ -153,7 +153,7 @@ public class Store {
     }
 
     /**
-     * Шукає товари заданого класу (Clothes, Pants, Shirts, Jacket, Shoes)
+     * Шукає товари заданого класу (Pants, Shirts, Jacket, Shoes)
      *
      * @param typeName назва класу
      * @return новий список знайдених товарів

@@ -1,16 +1,17 @@
 import java.util.Objects;
- 
+
 /**
- * Клас для опису одягу
+ * Абстрактний базовий клас для опису одягу
  * Містить назву, розмір, ціну, кількість та категорію
+ * Об'єкти створюються лише через підкласи: Pants, Shirts, Jacket, Shoes
  */
-public class Clothes {
+public abstract class Clothes {
     private String name;
     private String size;
     private double price;
     private int quantity;
     private ClothingCategory category;
- 
+
     /**
      * Створює новий об'єкт одягу
      *
@@ -20,15 +21,15 @@ public class Clothes {
      * @param quantity кількість
      * @param category категорія
      */
-    public Clothes(String name, String size, double price,
-                   int quantity, ClothingCategory category) {
+    protected Clothes(String name, String size, double price,
+                      int quantity, ClothingCategory category) {
         setName(name);
         setSize(size);
         setPrice(price);
         setQuantity(quantity);
         setCategory(category);
     }
- 
+
     /**
      * Створює одяг із категорією TSHIRT за замовчуванням
      *
@@ -37,20 +38,20 @@ public class Clothes {
      * @param price ціна
      * @param quantity кількість
      */
-    public Clothes(String name, String size, double price, int quantity) {
+    protected Clothes(String name, String size, double price, int quantity) {
         this(name, size, price, quantity, ClothingCategory.TSHIRT);
     }
- 
+
     /**
      * Створює копію іншого об'єкта одягу
      *
      * @param other об'єкт для копіювання
      */
-    public Clothes(Clothes other) {
+    protected Clothes(Clothes other) {
         this(other.getName(), other.getSize(), other.getPrice(),
              other.getQuantity(), other.getCategory());
     }
- 
+
     /**
      * Повертає назву одягу
      *
@@ -59,7 +60,7 @@ public class Clothes {
     public String getName() {
         return name;
     }
- 
+
     /**
      * Встановлює назву одягу
      *
@@ -72,7 +73,7 @@ public class Clothes {
         }
         this.name = name;
     }
- 
+
     /**
      * Повертає розмір одягу
      *
@@ -81,7 +82,7 @@ public class Clothes {
     public String getSize() {
         return size;
     }
- 
+
     /**
      * Встановлює розмір одягу
      *
@@ -94,7 +95,7 @@ public class Clothes {
         }
         this.size = size;
     }
- 
+
     /**
      * Повертає ціну одягу
      *
@@ -103,7 +104,7 @@ public class Clothes {
     public double getPrice() {
         return price;
     }
- 
+
     /**
      * Встановлює ціну одягу
      *
@@ -116,7 +117,7 @@ public class Clothes {
         }
         this.price = price;
     }
- 
+
     /**
      * Повертає кількість одиниць одягу
      *
@@ -125,7 +126,7 @@ public class Clothes {
     public int getQuantity() {
         return quantity;
     }
- 
+
     /**
      * Встановлює кількість одиниць одягу
      *
@@ -138,7 +139,7 @@ public class Clothes {
         }
         this.quantity = quantity;
     }
- 
+
     /**
      * Повертає категорію одягу
      *
@@ -147,7 +148,7 @@ public class Clothes {
     public ClothingCategory getCategory() {
         return category;
     }
- 
+
     /**
      * Встановлює категорію одягу
      *
@@ -160,7 +161,7 @@ public class Clothes {
         }
         this.category = category;
     }
- 
+
     /**
      * Повертає текстове представлення об'єкта
      *
@@ -173,7 +174,7 @@ public class Clothes {
                 ", quantity=" + quantity +
                 ", category=" + category + "}";
     }
- 
+
     /**
      * Порівнює два об'єкти одягу за значеннями полів
      *
@@ -184,20 +185,20 @@ public class Clothes {
         if (this == obj) {
             return true;
         }
- 
+
         if (obj == null || getClass() != obj.getClass()) {
             return false;
         }
- 
+
         Clothes other = (Clothes) obj;
- 
+
         return Double.compare(price, other.price) == 0
                 && quantity == other.quantity
                 && Objects.equals(name, other.name)
                 && Objects.equals(size, other.size)
                 && category == other.category;
     }
- 
+
     /**
      * Повертає рядок для запису об'єкта у файл
      * Формат: Тип;назва;розмір;ціна;кількість;категорія
@@ -208,7 +209,7 @@ public class Clothes {
         return getClass().getSimpleName() + ";" + clean(name) + ";"
                 + clean(size) + ";" + price + ";" + quantity + ";" + category;
     }
- 
+
     /**
      * Замінює символ-роздільник ';' на ',' щоб не зламати формат файлу
      *
