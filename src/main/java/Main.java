@@ -35,12 +35,15 @@ public class Main {
                     printAll(store);
                     break;
                 case "4":
+                    printSorted(store);
+                    break;
+                case "5":
                     saveData(store);
                     System.out.println("Роботу завершено");
                     scanner.close();
                     return;
                 default:
-                    System.out.println("Помилка. Виберіть пункт від 1 до 4");
+                    System.out.println("Помилка. Виберіть пункт від 1 до 5");
             }
         }
     }
@@ -53,7 +56,8 @@ public class Main {
         System.out.println("1. Пошук об'єкта");
         System.out.println("2. Створити новий об'єкт");
         System.out.println("3. Вивести інформацію про всі об'єкти");
-        System.out.println("4. Завершити роботу");
+        System.out.println("4. Вивести відсортовану інформацію про всі об'єкти");
+        System.out.println("5. Завершити роботу");
         System.out.print("Виберіть дію: ");
     }
 
@@ -296,6 +300,22 @@ public class Main {
         }
 
         printList(store.getItems());
+    }
+
+    /**
+     * Виводить усі товари магазину, відсортовані за назвою (Comparable)
+     * Сортується копія списку, порядок у магазині не змінюється
+     *
+     * @param store магазин
+     */
+    private static void printSorted(Store store) {
+        if (store.getItemCount() == 0) {
+            System.out.println("У магазині немає товарів");
+            return;
+        }
+
+        System.out.println("\nТовари, відсортовані за назвою:");
+        printList(store.getSortedItems());
     }
 
     /**
