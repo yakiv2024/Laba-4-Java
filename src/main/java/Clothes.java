@@ -4,8 +4,9 @@ import java.util.Objects;
  * Абстрактний базовий клас для опису одягу
  * Містить назву, розмір, ціну, кількість та категорію
  * Об'єкти створюються лише через підкласи: Pants, Shirts, Jacket, Shoes
+ * Реалізує Comparable: природний порядок - за назвою (без урахування регістру)
  */
-public abstract class Clothes {
+public abstract class Clothes implements Comparable<Clothes> {
     private String name;
     private String size;
     private double price;
@@ -236,5 +237,40 @@ public abstract class Clothes {
                 && size.equalsIgnoreCase(other.size)
                 && Double.compare(price, other.price) == 0
                 && category == other.category;
+    }
+
+    /**
+     * Порівнює одяг для сортування
+     * Основний критерій - назва без урахування регістру (А..Я, A..Z)
+     * Якщо назви однакові, порівнюються тип (назва класу), розмір і ціна,
+     * щоб порядок був однозначним для будь-яких об'єктів
+     *
+     * @param other інший об'єкт одягу
+     * @return від'ємне число, 0 або додатне число
+     * @throws IllegalArgumentException якщо other дорівнює null
+     */
+    @Override
+    public int compareTo(Clothes other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Не можна порівняти з null");
+        }
+
+        int result = name.compareToIgnoreCase(other.name);
+        if (result != 0) {
+            return result;
+        }
+
+        result = getClass().getSimpleName()
+                .compareTo(other.getClass().getSimpleName());
+        if (result != 0) {
+            return result;
+        }
+
+        result = size.compareToIgnoreCase(other.size);
+        if (result != 0) {
+            return result;
+        }
+
+        return Double.compare(price, other.price);
     }
 }
