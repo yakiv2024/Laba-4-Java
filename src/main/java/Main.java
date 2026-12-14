@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Scanner;
 
 /**
@@ -35,7 +36,7 @@ public class Main {
                     printAll(store);
                     break;
                 case "4":
-                    printSorted(store);
+                    sortMenu(scanner, store);
                     break;
                 case "5":
                     saveData(store);
@@ -303,19 +304,64 @@ public class Main {
     }
 
     /**
-     * Виводить усі товари магазину, відсортовані за назвою (Comparable)
+     * Підменю сортування: вибір критерію або повернення до головного меню
+     * Кожен критерій - анонімний клас Comparator (ClothesComparators)
      * Сортується копія списку, порядок у магазині не змінюється
      *
+     * @param scanner сканер для введення
      * @param store магазин
      */
-    private static void printSorted(Store store) {
+    private static void sortMenu(Scanner scanner, Store store) {
         if (store.getItemCount() == 0) {
             System.out.println("У магазині немає товарів");
             return;
         }
 
-        System.out.println("\nТовари, відсортовані за назвою:");
-        printList(store.getSortedItems());
+        while (true) {
+            System.out.println("\n Оберіть критерій сортування:");
+            System.out.println("1. Сортувати за назвою (А-Я)");
+            System.out.println("2. Сортувати за ціною (за зростанням)");
+            System.out.println("3. Сортувати за кількістю (за спаданням)");
+            System.out.println("4. Сортувати за типом одягу");
+            System.out.println("0. Повернутися в головне меню");
+            System.out.print("Виберіть критерій: ");
+
+            String choice = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1":
+                    printSorted(store, ClothesComparators.byName(), "за назвою");
+                    break;
+                case "2":
+                    printSorted(store, ClothesComparators.byPrice(), "за ціною");
+                    break;
+                case "3":
+                    printSorted(store, ClothesComparators.byQuantityDesc(),
+                            "за кількістю");
+                    break;
+                case "4":
+                    printSorted(store, ClothesComparators.byType(), "за типом");
+                    break;
+                case "0":
+                    System.out.println("Повернення до головного меню");
+                    return;
+                default:
+                    System.out.println("Помилка. Виберіть пункт від 0 до 4");
+            }
+        }
+    }
+
+    /**
+     * Сортує товари магазину за заданим критерієм і виводить результат
+     *
+     * @param store магазин
+     * @param comparator критерій сортування
+     * @param title назва критерію для заголовка
+     */
+    private static void printSorted(Store store, Comparator<Clothes> comparator,
+                                    String title) {
+        System.out.println("\nТовари, відсортовані " + title + ":");
+        printList(store.getSortedItems(comparator));
     }
 
     /**
