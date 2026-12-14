@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 
 /**
  * Клас магазину одягу (агрегація)
@@ -81,6 +82,24 @@ public class Store {
     public ArrayList<Clothes> getSortedItems() {
         ArrayList<Clothes> sorted = new ArrayList<>(items);
         Collections.sort(sorted);
+        return sorted;
+    }
+
+    /**
+     * Повертає новий список товарів, відсортований за заданим критерієм
+     * Колекція магазину не змінюється
+     *
+     * @param comparator критерій сортування
+     * @return відсортована копія списку товарів
+     * @throws IllegalArgumentException якщо comparator дорівнює null
+     */
+    public ArrayList<Clothes> getSortedItems(Comparator<Clothes> comparator) {
+        if (comparator == null) {
+            throw new IllegalArgumentException("Критерій сортування не задано");
+        }
+
+        ArrayList<Clothes> sorted = new ArrayList<>(items);
+        Collections.sort(sorted, comparator);
         return sorted;
     }
 
