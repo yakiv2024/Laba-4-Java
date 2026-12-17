@@ -4,7 +4,8 @@ import java.util.Scanner;
 
 /**
  * Головний клас програми для роботи з одягом
- * Демонструє наслідування, поліморфізм, роботу з файлами, пошук та агрегацію
+ * Демонструє наслідування, поліморфізм, роботу з файлами, пошук,
+ * агрегацію, модифікацію та видалення елементів
  */
 public class Main {
     private static final String FILE_NAME = "input.txt";
@@ -33,18 +34,24 @@ public class Main {
                     createObject(scanner, store);
                     break;
                 case "3":
-                    printAll(store);
+                    modifyObject(scanner, store);
                     break;
                 case "4":
-                    sortMenu(scanner, store);
+                    deleteObject(scanner, store);
                     break;
                 case "5":
+                    printAll(store);
+                    break;
+                case "6":
+                    sortMenu(scanner, store);
+                    break;
+                case "7":
                     saveData(store);
                     System.out.println("Роботу завершено");
                     scanner.close();
                     return;
                 default:
-                    System.out.println("Помилка. Виберіть пункт від 1 до 5");
+                    System.out.println("Помилка. Виберіть пункт від 1 до 7");
             }
         }
     }
@@ -56,9 +63,11 @@ public class Main {
         System.out.println("\n МЕНЮ ПРОГРАМИ");
         System.out.println("1. Пошук об'єкта");
         System.out.println("2. Створити новий об'єкт");
-        System.out.println("3. Вивести інформацію про всі об'єкти");
-        System.out.println("4. Вивести відсортовану інформацію про всі об'єкти");
-        System.out.println("5. Завершити роботу");
+        System.out.println("3. Модифікувати об'єкт");
+        System.out.println("4. Видалити об'єкт");
+        System.out.println("5. Вивести інформацію про всі об'єкти");
+        System.out.println("6. Вивести відсортовану інформацію про всі об'єкти");
+        System.out.println("7. Завершити роботу");
         System.out.print("Виберіть дію: ");
     }
 
@@ -301,6 +310,176 @@ public class Main {
                         + "Кількість збільшено на " + quantity);
             }
 
+        } catch (NumberFormatException e) {
+            System.out.println("Помилка! Введіть правильне число");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка! " + e.getMessage());
+        }
+    }
+
+    /**
+     * Модифікує обраний об'єкт через метод store.update(...)
+     *
+     * @param scanner сканер для введення
+     * @param store магазин
+     */
+    private static void modifyObject(Scanner scanner, Store store) {
+        if (store.getItemCount() == 0) {
+            System.out.println("У магазині немає товарів для модифікації");
+            return;
+        }
+
+        ArrayList<Clothes> items = store.getItems();
+        System.out.println("\n МОДИФІКАЦІЯ ОБ'ЄКТА");
+        printList(items);
+        System.out.print("Виберіть номер об'єкта (0 - скасувати): ");
+
+        try {
+            int index = Integer.parseInt(scanner.nextLine().trim());
+            if (index == 0) {
+                System.out.println("Повернення до головного меню");
+                return;
+            }
+            if (index < 1 || index > items.size()) {
+                System.out.println("Помилка! Об'єкт з таким номером не знайдено");
+                return;
+            }
+
+            Clothes existing = items.get(index - 1);
+            Clothes updated = FileManager.parseLine(existing.toFileString());
+
+            System.out.println("\nОбрано: " + existing);
+            System.out.println("Що потрібно змінити?");
+            System.out.println("1. Назва");
+            System.out.println("2. Розмір");
+            System.out.println("3. Ціна");
+            System.out.println("4. Кількість");
+
+            if (updated instanceof Pants) {
+                System.out.println("5. Фасон штанів");
+            } else if (updated instanceof Shirts) {
+                System.out.println("5. Тип рукава");
+            } else if (updated instanceof Jacket) {
+                System.out.println("5. Сезон");
+                System.out.println("6. Водонепроникність");
+            } else if (updated instanceof Shoes) {
+                System.out.println("5. Матеріал підошви");
+                System.out.println("6. Наявність шнурків");
+            }
+            System.out.println("0. Скасувати");
+            System.out.print("Виберіть атрибут: ");
+
+            String attr = scanner.nextLine().trim();
+
+            switch (attr) {
+                case "1":
+                    System.out.print("Нова назва: ");
+                    updated.setName(scanner.nextLine());
+                    break;
+                case "2":
+                    System.out.print("Новий розмір: ");
+                    updated.setSize(scanner.nextLine());
+                    break;
+                case "3":
+                    System.out.print("Нова ціна: ");
+                    updated.setPrice(readPrice(scanner));
+                    break;
+                case "4":
+                    System.out.print("Нова кількість: ");
+                    updated.setQuantity(Integer.parseInt(scanner.nextLine().trim()));
+                    break;
+                case "5":
+                    if (updated instanceof Pants) {
+                        System.out.print("Новий фасон штанів: ");
+                        ((Pants) updated).setFit(scanner.nextLine());
+                    } else if (updated instanceof Shirts) {
+                        System.out.print("Новий тип рукава: ");
+                        ((Shirts) updated).setSleeveLength(scanner.nextLine());
+                    } else if (updated instanceof Jacket) {
+                        System.out.print("Новий сезон: ");
+                        ((Jacket) updated).setSeason(scanner.nextLine());
+                    } else if (updated instanceof Shoes) {
+                        System.out.print("Новий матеріал підошви: ");
+                        ((Shoes) updated).setSoleMaterial(scanner.nextLine());
+                    } else {
+                        System.out.println("Помилка. Неправильний пункт");
+                        return;
+                    }
+                    break;
+                case "6":
+                    if (updated instanceof Jacket) {
+                        ((Jacket) updated).setWaterproof(
+                                readYesNo(scanner, "Водонепроникна? (так/ні): "));
+                    } else if (updated instanceof Shoes) {
+                        ((Shoes) updated).setHasLaces(
+                                readYesNo(scanner, "Є шнурки? (так/ні): "));
+                    } else {
+                        System.out.println("Помилка. Неправильний пункт");
+                        return;
+                    }
+                    break;
+                case "0":
+                    System.out.println("Модифікацію скасовано");
+                    return;
+                default:
+                    System.out.println("Помилка. Неправильний пункт меню");
+                    return;
+            }
+
+            if (store.update(existing, updated)) {
+                System.out.println("Об'єкт успішно оновлено!");
+                System.out.println("Нові дані: " + updated);
+            } else {
+                System.out.println("Помилка! Об'єкт не знайдено у магазині");
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("Помилка! Введіть правильне число");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка! " + e.getMessage());
+        }
+    }
+
+    /**
+     * Видаляє обраний об'єкт через метод store.delete(...)
+     *
+     * @param scanner сканер для введення
+     * @param store магазин
+     */
+    private static void deleteObject(Scanner scanner, Store store) {
+        if (store.getItemCount() == 0) {
+            System.out.println("У магазині немає товарів для видалення");
+            return;
+        }
+
+        ArrayList<Clothes> items = store.getItems();
+        System.out.println("\n ВИДАЛЕННЯ ОБ'ЄКТА");
+        printList(items);
+        System.out.print("Виберіть номер об'єкта (0 - скасувати): ");
+
+        try {
+            int index = Integer.parseInt(scanner.nextLine().trim());
+            if (index == 0) {
+                System.out.println("Повернення до головного меню");
+                return;
+            }
+            if (index < 1 || index > items.size()) {
+                System.out.println("Помилка! Об'єкт з таким номером не знайдено");
+                return;
+            }
+
+            Clothes existing = items.get(index - 1);
+            System.out.println("Обрано для видалення: " + existing);
+
+            if (!readYesNo(scanner, "Підтвердити видалення? (так/ні): ")) {
+                System.out.println("Видалення скасовано");
+                return;
+            }
+
+            if (store.delete(existing)) {
+                System.out.println("Об'єкт успішно видалено!");
+            } else {
+                System.out.println("Помилка! Об'єкт не знайдено у магазині");
+            }
         } catch (NumberFormatException e) {
             System.out.println("Помилка! Введіть правильне число");
         } catch (IllegalArgumentException e) {
