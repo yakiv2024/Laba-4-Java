@@ -287,6 +287,45 @@ public class Store {
     }
 
     /**
+     * Оновлює існуючий товар у колекції магазину
+     * Пошук відбувається за методом equals()
+     *
+     * @param existingObject поточний товар, який потрібно оновити
+     * @param newObject новий товар із оновленими даними
+     * @return true, якщо товар знайдено та оновлено; false, якщо не знайдено
+     * @throws IllegalArgumentException якщо один із переданих об'єктів дорівнює null
+     */
+    public boolean update(Clothes existingObject, Clothes newObject) {
+        if (existingObject == null || newObject == null) {
+            throw new IllegalArgumentException("Об'єкт не може бути порожнім (null)");
+        }
+
+        for (int i = 0; i < items.size(); i++) {
+            if (items.get(i).equals(existingObject)) {
+                items.set(i, newObject);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Видаляє товар із колекції магазину
+     * Пошук відбувається за методом equals()
+     *
+     * @param existingObject товар, який потрібно видалити
+     * @return true, якщо товар знайдено та видалено; false, якщо не знайдено
+     * @throws IllegalArgumentException якщо переданий об'єкт дорівнює null
+     */
+    public boolean delete(Clothes existingObject) {
+        if (existingObject == null) {
+            throw new IllegalArgumentException("Об'єкт не може бути порожнім (null)");
+        }
+
+        return items.remove(existingObject);
+    }
+
+    /**
      * Повертає коротку інформацію про магазин
      */
     @Override
