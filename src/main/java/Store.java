@@ -18,7 +18,7 @@ public class Store {
      *
      * @param name назва магазину
      * @param address адреса магазину
-     * @throws IllegalArgumentException якщо назва або адреса порожні
+     * @throws InvalidFieldValueException якщо назва або адреса порожні
      */
     public Store(String name, String address) {
         setName(name);
@@ -36,11 +36,11 @@ public class Store {
     /**
      * Встановлює назву магазину
      *
-     * @throws IllegalArgumentException якщо назва порожня
+     * @throws InvalidFieldValueException якщо назва порожня
      */
     public void setName(String name) {
         if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Назва магазину не може бути порожньою");
+            throw new InvalidFieldValueException("Назва магазину не може бути порожньою");
         }
         this.name = name;
     }
@@ -55,11 +55,11 @@ public class Store {
     /**
      * Встановлює адресу магазину
      *
-     * @throws IllegalArgumentException якщо адреса порожня
+     * @throws InvalidFieldValueException якщо адреса порожня
      */
     public void setAddress(String address) {
         if (address == null || address.trim().isEmpty()) {
-            throw new IllegalArgumentException("Адреса не може бути порожньою");
+            throw new InvalidFieldValueException("Адреса не може бути порожньою");
         }
         this.address = address;
     }
@@ -129,14 +129,14 @@ public class Store {
      * @param cl товар
      * @param quantity кількість, яку додаємо
      * @return true, якщо додано новий товар; false, якщо оновлено кількість
-     * @throws IllegalArgumentException якщо товар null або кількість не додатна
+     * @throws InvalidFieldValueException якщо товар null або кількість не додатна
      */
     public boolean addNewClothes(Clothes cl, int quantity) {
         if (cl == null) {
-            throw new IllegalArgumentException("Товар не може бути порожнім");
+            throw new InvalidFieldValueException("Товар не може бути порожнім");
         }
         if (quantity <= 0) {
-            throw new IllegalArgumentException(
+            throw new InvalidFieldValueException(
                     "Кількість повинна бути більшою за нуль");
         }
 
@@ -292,12 +292,13 @@ public class Store {
      *
      * @param existingObject поточний товар, який потрібно оновити
      * @param newObject новий товар із оновленими даними
-     * @return true, якщо товар знайдено та оновлено; false, якщо не знайдено
-     * @throws IllegalArgumentException якщо один із переданих об'єктів дорівнює null
+     * @return true, якщо товар знайдено та оновлено
+     * @throws InvalidFieldValueException якщо один із переданих об'єктів дорівнює null
+     * @throws ObjectNotFoundException якщо товар не знайдено у магазині
      */
     public boolean update(Clothes existingObject, Clothes newObject) {
         if (existingObject == null || newObject == null) {
-            throw new IllegalArgumentException("Об'єкт не може бути порожнім (null)");
+            throw new InvalidFieldValueException("Об'єкт не може бути порожнім (null)");
         }
 
         for (int i = 0; i < items.size(); i++) {
@@ -306,7 +307,7 @@ public class Store {
                 return true;
             }
         }
-        return false;
+        throw new ObjectNotFoundException("Об'єкт для оновлення не знайдено в магазині");
     }
 
     /**
@@ -314,15 +315,19 @@ public class Store {
      * Пошук відбувається за методом equals()
      *
      * @param existingObject товар, який потрібно видалити
-     * @return true, якщо товар знайдено та видалено; false, якщо не знайдено
-     * @throws IllegalArgumentException якщо переданий об'єкт дорівнює null
+     * @return true, якщо товар знайдено та видалено
+     * @throws InvalidFieldValueException якщо переданий об'єкт дорівнює null
+     * @throws ObjectNotFoundException якщо товар не знайдено у магазині
      */
     public boolean delete(Clothes existingObject) {
         if (existingObject == null) {
-            throw new IllegalArgumentException("Об'єкт не може бути порожнім (null)");
+            throw new InvalidFieldValueException("Об'єкт не може бути порожнім (null)");
         }
 
-        return items.remove(existingObject);
+        if (!items.remove(existingObject)) {
+            throw new ObjectNotFoundException("Об'єкт для видалення не знайдено в магазині");
+        }
+        return true;
     }
 
     /**
