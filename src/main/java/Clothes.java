@@ -1,12 +1,16 @@
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Абстрактний базовий клас для опису одягу
  * Містить назву, розмір, ціну, кількість та категорію
  * Об'єкти створюються лише через підкласи: Pants, Shirts, Jacket, Shoes
  * Реалізує Comparable: природний порядок - за назвою (без урахування регістру)
+ * Реалізує Identifiable: кожен об'єкт має унікальний UUID,
+ * який створюється автоматично під час створення об'єкта
  */
-public abstract class Clothes implements Comparable<Clothes> {
+public abstract class Clothes implements Comparable<Clothes>, Identifiable {
+    private final UUID uuid = UUID.randomUUID();
     private String name;
     private String size;
     private double price;
@@ -51,6 +55,27 @@ public abstract class Clothes implements Comparable<Clothes> {
     protected Clothes(Clothes other) {
         this(other.getName(), other.getSize(), other.getPrice(),
              other.getQuantity(), other.getCategory());
+    }
+
+    /**
+     * Повертає унікальний ідентифікатор об'єкта
+     * Копія, створена конструктором копіювання, отримує власний новий UUID
+     *
+     * @return UUID об'єкта
+     */
+    @Override
+    public UUID getUuid() {
+        return uuid;
+    }
+
+    /**
+     * Повертає короткий опис: тип, назва та UUID
+     * Наприклад: Pants: Levi's 501 | UUID: ...
+     *
+     * @return короткий опис об'єкта
+     */
+    public String getShortInfo() {
+        return getClass().getSimpleName() + ": " + name + " | UUID: " + uuid;
     }
 
     /**
@@ -173,7 +198,8 @@ public abstract class Clothes implements Comparable<Clothes> {
                 "', size='" + size +
                 "', price=" + price +
                 ", quantity=" + quantity +
-                ", category=" + category + "}";
+                ", category=" + category +
+                ", uuid=" + uuid + "}";
     }
 
     /**

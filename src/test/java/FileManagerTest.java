@@ -34,7 +34,7 @@ public class FileManagerTest {
         assertEquals(original.size(), loaded.size());
         for (int i = 0; i < original.size(); i++) {
             assertEquals(original.get(i).getClass(), loaded.get(i).getClass());
-            assertEquals(original.get(i).toString(), loaded.get(i).toString());
+            assertEquals(original.get(i).toFileString(), loaded.get(i).toFileString());
         }
     }
 

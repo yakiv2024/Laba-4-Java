@@ -94,6 +94,7 @@ public class Main {
             System.out.println("2. За типом одягу");
             System.out.println("3. За діапазоном ціни");
             System.out.println("4. За розміром");
+            System.out.println("5. За UUID");
             System.out.println("0. Повернутися до головного меню");
             System.out.print("Виберіть критерій: ");
 
@@ -113,12 +114,15 @@ public class Main {
                     case "4":
                         runSearchBySize(scanner, store);
                         break;
+                    case "5":
+                        runSearchByUuid(scanner, store);
+                        break;
                     case "0":
                         System.out.println("Повернення до головного меню");
                         return;
                     default:
                         System.out.println(
-                                "Помилка. Виберіть пункт від 0 до 4");
+                                "Помилка. Виберіть пункт від 0 до 5");
                 }
             } catch (NumberFormatException e) {
                 System.out.println("Помилка! Введіть правильне число");
@@ -190,6 +194,23 @@ public class Main {
             throw new IllegalArgumentException("Розмір не може бути порожнім");
         }
         printSearchResults(store.searchBySize(size));
+    }
+
+    /**
+     * Зчитує UUID рядком та шукає товар з таким ідентифікатором
+     * Некоректний формат UUID обробляється в searchMenu без падіння програми
+     */
+    private static void runSearchByUuid(Scanner scanner, Store store) {
+        System.out.print("Введіть UUID: ");
+        Clothes found = store.findByUuid(scanner.nextLine());
+
+        if (found == null) {
+            System.out.println("Об'єкт з таким UUID не знайдено");
+            return;
+        }
+
+        System.out.println("Знайдено:");
+        System.out.println("   " + found);
     }
 
     /**
@@ -366,6 +387,7 @@ public class Main {
 
     /**
      * Виводить список об'єктів з нумерацією
+     * Спочатку короткий опис (тип, назва, UUID), потім повна інформація
      * Поліморфізм: викликається toString() конкретного підкласу
      *
      * @param list список для виведення
@@ -373,8 +395,7 @@ public class Main {
     private static void printList(ArrayList<Clothes> list) {
         int index = 1;
         for (Clothes item : list) {
-            System.out.println(index++ + ". Тип: "
-                    + item.getClass().getSimpleName());
+            System.out.println(index++ + ". " + item.getShortInfo());
             System.out.println("   " + item);
         }
     }

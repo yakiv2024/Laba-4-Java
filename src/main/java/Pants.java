@@ -49,7 +49,8 @@ public class Pants extends Clothes {
                 "', price=" + getPrice() +
                 ", quantity=" + getQuantity() +
                 ", category=" + getCategory() +
-                ", fit='" + fit + "'}";
+                ", fit='" + fit +
+                "', uuid=" + getUuid() + "}";
     }
 
     /**
