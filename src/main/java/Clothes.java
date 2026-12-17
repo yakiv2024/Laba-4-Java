@@ -91,11 +91,11 @@ public abstract class Clothes implements Comparable<Clothes>, Identifiable {
      * Встановлює назву одягу
      *
      * @param name нова назва
-     * @throws IllegalArgumentException якщо назва порожня
+     * @throws InvalidFieldValueException якщо назва порожня
      */
     public void setName(String name) {
         if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Назва не може бути порожньою");
+            throw new InvalidFieldValueException("Назва не може бути порожньою");
         }
         this.name = name;
     }
@@ -113,11 +113,11 @@ public abstract class Clothes implements Comparable<Clothes>, Identifiable {
      * Встановлює розмір одягу
      *
      * @param size новий розмір
-     * @throws IllegalArgumentException якщо розмір порожній
+     * @throws InvalidFieldValueException якщо розмір порожній
      */
     public void setSize(String size) {
         if (size == null || size.trim().isEmpty()) {
-            throw new IllegalArgumentException("Розмір не може бути порожнім");
+            throw new InvalidFieldValueException("Розмір не може бути порожнім");
         }
         this.size = size;
     }
@@ -135,11 +135,11 @@ public abstract class Clothes implements Comparable<Clothes>, Identifiable {
      * Встановлює ціну одягу
      *
      * @param price нова ціна
-     * @throws IllegalArgumentException якщо ціна некоректна
+     * @throws InvalidFieldValueException якщо ціна некоректна
      */
     public void setPrice(double price) {
         if (!Double.isFinite(price) || price < 0) {
-            throw new IllegalArgumentException("Ціна повинна бути невід'ємною");
+            throw new InvalidFieldValueException("Ціна повинна бути невід'ємною");
         }
         this.price = price;
     }
@@ -157,11 +157,11 @@ public abstract class Clothes implements Comparable<Clothes>, Identifiable {
      * Встановлює кількість одиниць одягу
      *
      * @param quantity нова кількість
-     * @throws IllegalArgumentException якщо кількість не додатна
+     * @throws InvalidFieldValueException якщо кількість не додатна
      */
     public void setQuantity(int quantity) {
         if (quantity <= 0) {
-            throw new IllegalArgumentException("Кількість повинна бути більшою за нуль");
+            throw new InvalidFieldValueException("Кількість повинна бути більшою за нуль");
         }
         this.quantity = quantity;
     }
@@ -179,11 +179,11 @@ public abstract class Clothes implements Comparable<Clothes>, Identifiable {
      * Встановлює категорію одягу
      *
      * @param category нова категорія
-     * @throws IllegalArgumentException якщо категорія null
+     * @throws InvalidFieldValueException якщо категорія null
      */
     public void setCategory(ClothingCategory category) {
         if (category == null) {
-            throw new IllegalArgumentException("Категорія не може бути порожньою");
+            throw new InvalidFieldValueException("Категорія не може бути порожньою");
         }
         this.category = category;
     }
@@ -205,7 +205,7 @@ public abstract class Clothes implements Comparable<Clothes>, Identifiable {
     /**
      * Порівнює два об'єкти одягу за значеннями полів
      *
-     * @pram obj об'єкт для порівняння
+     * @param obj об'єкт для порівняння
      * @return true, якщо об'єкти мають однакові значення
      */
     public boolean equals(Object obj) {

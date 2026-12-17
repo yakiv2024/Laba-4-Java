@@ -5,7 +5,7 @@ import java.util.Scanner;
 /**
  * Головний клас програми для роботи з одягом
  * Демонструє наслідування, поліморфізм, роботу з файлами, пошук,
- * агрегацію, модифікацію та видалення елементів
+ * агрегацію, модифікацію, видалення елементів та власні винятки
  */
 public class Main {
     private static final String FILE_NAME = "input.txt";
@@ -429,9 +429,9 @@ public class Main {
             if (store.update(existing, updated)) {
                 System.out.println("Об'єкт успішно оновлено!");
                 System.out.println("Нові дані: " + updated);
-            } else {
-                System.out.println("Помилка! Об'єкт не знайдено у магазині");
             }
+        } catch (InvalidFieldValueException | ObjectNotFoundException e) {
+            System.out.println("Помилка! " + e.getMessage());
         } catch (NumberFormatException e) {
             System.out.println("Помилка! Введіть правильне число");
         } catch (IllegalArgumentException e) {
@@ -477,9 +477,9 @@ public class Main {
 
             if (store.delete(existing)) {
                 System.out.println("Об'єкт успішно видалено!");
-            } else {
-                System.out.println("Помилка! Об'єкт не знайдено у магазині");
             }
+        } catch (InvalidFieldValueException | ObjectNotFoundException e) {
+            System.out.println("Помилка! " + e.getMessage());
         } catch (NumberFormatException e) {
             System.out.println("Помилка! Введіть правильне число");
         } catch (IllegalArgumentException e) {
