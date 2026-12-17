@@ -3,7 +3,7 @@
  */
 public class Shirts extends Clothes {
     private String sleeveLength;
- 
+
     /**
      * Створює об'єкт сорочки
      */
@@ -12,14 +12,14 @@ public class Shirts extends Clothes {
         super(name, size, price, quantity, ClothingCategory.TSHIRT);
         setSleeveLength(sleeveLength);
     }
- 
+
     /**
      * Повертає тип рукава
      */
     public String getSleeveLength() {
         return sleeveLength;
     }
- 
+
     /**
      * Встановлює тип рукава
      */
@@ -29,7 +29,7 @@ public class Shirts extends Clothes {
         }
         this.sleeveLength = sleeveLength;
     }
- 
+
     /**
      * Повертає інформацію про сорочку
      */
@@ -39,9 +39,10 @@ public class Shirts extends Clothes {
                 "', price=" + getPrice() +
                 ", quantity=" + getQuantity() +
                 ", category=" + getCategory() +
-                ", sleeveLength='" + sleeveLength + "'}";
+                ", sleeveLength='" + sleeveLength +
+                "', uuid=" + getUuid() + "}";
     }
- 
+
     /**
      * Повертає рядок для запису об'єкта у файл
      *
